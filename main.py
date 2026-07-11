@@ -1,7 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 
-
+from Window.Sci_UI import create_scientific_ui
+from Core.Sci_Calc import ScientificCalculator
 class Win(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -10,6 +11,9 @@ class Win(tk.Tk):
         self.geometry("1000x800")
         self.minsize(500, 400)
         self.maxsize(1000, 800)
+        
+        self.sci_calculator = ScientificCalculator()
+        self.sci_display_var = tk.StringVar(value="0")
 
         self.create_widgets()
         self.show_page("main")
@@ -87,9 +91,7 @@ class Win(tk.Tk):
     def show_page(self, page: str):
         for widget in self.page_area.winfo_children():
             widget.destroy()
-        if page == "main":
-            self.show_main_page()
-        elif page == "scientific":
+        if page == "scientific":
             self.show_scientific_page()
         elif page == "Genshin":
             title = "원신 데미지 계산기"
@@ -108,6 +110,18 @@ class Win(tk.Tk):
             column=0
         )
 ####################################################################################################
+    def show_scientific_page(self):
+        create_scientific_ui(
+            parent=self.page_area,
+            display_var=self.sci_display_var,
+            button_command=self.on_scientific_button
+        )
+        
+    def on_scientific_button(self, value: str):
+        result = self.sci_calculator.press_button(value)
+
+        self.sci_display_var.set(result)
+        
 if __name__ == "__main__":
     app = Win()
     app.mainloop()
